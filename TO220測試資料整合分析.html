@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>基板變更與信賴性測試資料整合分析</title>
+<style>
+:root{--bg:#fff;--fg:#1d2733;--mut:#5f6b7a;--card:#f1f5fa;--ac:#1f4e79;--bad:#c0392b;--warn:#d68910;--ok:#1e8449;--bar:#2e75b6;--bd:#d5dde8}
+@media(prefers-color-scheme:dark){:root{--bg:#14181f;--fg:#e8edf3;--mut:#9aa7b8;--card:#1e2530;--ac:#7fb3e6;--bad:#ff7b6b;--warn:#f0b24a;--ok:#5fd08a;--bar:#4a90d9;--bd:#32404f}}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:"Noto Sans TC","Microsoft JhengHei",Arial,sans-serif;background:var(--bg);color:var(--fg)}
+.deck{height:100%;overflow-y:auto;scroll-snap-type:y mandatory}
+section{min-height:100%;scroll-snap-align:start;padding:5vh 7vw;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid var(--bd)}
+h1{font-size:clamp(26px,4vw,44px);margin:0 0 .4em;color:var(--ac)}
+h2{font-size:clamp(20px,2.6vw,30px);margin:0 0 .6em;color:var(--ac)}
+p,li{font-size:clamp(14px,1.5vw,18px);line-height:1.65}
+.sub{color:var(--mut)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:.6em 0}
+.card{background:var(--card);border-radius:10px;padding:14px 16px}
+.big{font-size:clamp(26px,3.4vw,40px);font-weight:700}
+.bad{color:var(--bad)}.warn{color:var(--warn)}.ok{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:clamp(12px,1.3vw,16px)}
+th,td{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:left}
+th{color:var(--mut);font-weight:600}
+.row{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:clamp(12px,1.3vw,16px)}
+.row b{width:9em;font-weight:500}.row i{display:block;height:16px;background:var(--bar);border-radius:3px}
+.row span{white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:.8em;color:#fff}
+.tag.r{background:var(--bad)}.tag.o{background:var(--warn)}.tag.g{background:var(--ok)}
+.two{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.foot{position:fixed;right:16px;bottom:10px;font-size:12px;color:var(--mut)}
+ul{margin:.3em 0;padding-left:1.2em}
+</style></head><body>
+<div class="deck" id="d">
+
+<section>
+<h1>基板變更與信賴性測試資料<br>整合分析與異常建議</h1>
+<p class="sub">涵蓋 19 組測試群組、47 個測項、共 900 顆樣品（CU / IMS 基板變更、THB、HTS OV 等）｜資料整理日期：2026-12-23</p>
+<div class="grid">
+<div class="card"><div class="sub">基板變更應力測試</div><div class="big ok">332 顆 / 0 失效</div><div class="sub">CU 176 + IMS 156；AC96、TC168/500、HTS/LTS200、PTC 全數 PASS，95% 上限約 1.1%</div></div>
+<div class="card"><div class="sub">THB / HTS OV 測試</div><div class="big bad">8 / 110 NG</div><div class="sub">THB ON 6/30、THB OFF 1/30、OV25 1/10，失效率 7.3%</div></div>
+<div class="card"><div class="sub">系統性漂移</div><div class="big warn">VD_L_T(D2) −1.3%</div><div class="sub">所有應力組一致下降，高溫最明顯</div></div>
+<div class="card"><div class="sub">低製程能力項目</div><div class="big warn">Cpk 0.87~1.2</div><div class="sub">FMOS_hold_off_time 餘裕最小</div></div>
+</div>
+</section>
+
+<section>
+<h2>資料範圍與分析方法</h2>
+<div class="two"><div>
+<table><tr><th>系列</th><th>群組（樣品數）</th></tr>
+<tr><td>基準 T0</td><td>CU T0（224）、IMS T0（224）、量產品 T0（40）</td></tr>
+<tr><td>CU 變更</td><td>AC96（30）、TC168（33）、TC500（33）、HTS200（30）、LTS200（30）、PTC-MOS（10）、PTC-socket（10）</td></tr>
+<tr><td>IMS 變更</td><td>AC96（30）、TC168（33）、TC500（33）、HTS200（30）、LTS200（30）</td></tr>
+<tr><td>其他</td><td>THB ON（30）、THB OFF（30）、HTS OV25（10）、HTS OV50（10）</td></tr></table></div>
+<div><ul>
+<li>各組與對應 T0 比較：CU 組對 CU T0，IMS 組對 IMS T0，THB / OV 組對量產品 T0。</li>
+<li>偏移量以 T0 標準差為單位（z），並看相對變化 %。</li>
+<li>統計超規顆數、Cpk（雙邊規格取較小側）、NG 樣品的失效特徵。</li>
+<li>NG 樣品僅有部分測項數據（空白不納入計算）。</li>
+<li class="sub">基準結論：CU T0 與 IMS T0 在 47 項中無任何測項差異超過 3σ，兩種基板在出貨狀態等效。</li></ul></div></div>
+</section>
+
+<section>
+<h2>異常① S 腳漏電失效集中在 THB / HTS OV25 <span class="tag r">高</span></h2>
+<div class="two"><div>
+<div class="row"><b>THB ON</b><i style="width:50%"></i><span>6/30 = 20.0%（95%CI 7.7~38.6%）</span></div>
+<div class="row"><b>THB OFF</b><i style="width:8%"></i><span>1/30 = 3.3%（0.1~17.2%）</span></div>
+<div class="row"><b>HTS OV25</b><i style="width:25%"></i><span>1/10 = 10%（0.3~44.5%）</span></div>
+<div class="row"><b>HTS OV50</b><i style="width:1%"></i><span>0/10</span></div>
+<div class="row"><b>量產品 T0</b><i style="width:1%"></i><span>0/40</span></div>
+<p class="sub">規格：ILeak_S ≤ 20 µA、R_S 800~1200 kΩ；良品平均約 9.7 µA、1031 kΩ。</p></div>
+<div><table><tr><th>樣品</th><th>失效特徵</th></tr>
+<tr><td>THB ON #25、#26、#29</td><td>ILeak_S 達 100 µA（量測上限），R_S 僅 1.5~65 kΩ</td></tr>
+<tr><td>THB ON #30</td><td>ILeak_S 31.7 µA，R_S 316 kΩ</td></tr>
+<tr><td>THB ON #27、#28</td><td>VD_GND_S = 1.5 V（規格 0.3~0.8 V），測到第 9 項即中止</td></tr>
+<tr><td>THB OFF #30</td><td>ILeak_S 29.6 µA，R_S 338 kΩ</td></tr>
+<tr><td>HTS OV25 #10</td><td>ILeak_S 100 µA，R_S 25.7 kΩ</td></tr></table>
+<p><b class="bad">關鍵線索：</b>所有失效都落在各組最後幾顆（THB ON 的最後 6 顆全 NG、THB OFF 與 OV25 各為最後 1 顆）。OV50 條件 0 失效，與 OV25 的結果不一致，不像單純由應力強度決定。</p></div></div>
+</section>
+
+<section>
+<h2>異常② VD_L_T(D2) 隨熱應力系統性下降 <span class="tag o">中</span></h2>
+<div class="two"><div>
+<div class="row"><b>IMS HTS200</b><i style="width:100%"></i><span>−1.33%</span></div>
+<div class="row"><b>CU HTS200</b><i style="width:89%"></i><span>−1.19%</span></div>
+<div class="row"><b>IMS TC500</b><i style="width:83%"></i><span>−1.11%</span></div>
+<div class="row"><b>HTS OV50</b><i style="width:83%"></i><span>−1.10%</span></div>
+<div class="row"><b>CU TC500</b><i style="width:79%"></i><span>−1.05%</span></div>
+<div class="row"><b>IMS AC96</b><i style="width:75%"></i><span>−1.00%</span></div>
+<div class="row"><b>IMS TC168</b><i style="width:66%"></i><span>−0.88%</span></div>
+<div class="row"><b>CU TC168</b><i style="width:46%"></i><span>−0.61%</span></div>
+<div class="row"><b>CU / IMS LTS200</b><i style="width:10%"></i><span>−0.06% / −0.21%</span></div></div>
+<div><ul>
+<li>T0 約 0.704 V，應力後降至約 0.695~0.700 V，多數應力組相對 T0 為 −4~−14σ（LTS 除外）。</li>
+<li>CU 與 IMS 同方向、同幅度，且高溫（HTS）明顯大於低溫（LTS）；TC168 → TC500 再下降（CU −10.7σ、IMS −9.0σ），呈累積性。</li>
+<li>Res_R_L(R1) 在 TC168 → TC500 也同步下降（CU −8σ、IMS −6.8σ）。</li>
+<li><b class="ok">風險評估：</b>規格下限 0.11 V，距離約 0.59 V，目前無功能風險；但它是穩定、可預測的熱老化指標，建議列為追蹤項。</li></ul></div></div>
+</section>
+
+<section>
+<h2>異常③ 低製程能力與薄弱餘裕項目 <span class="tag o">中</span></h2>
+<table><tr><th>測項（規格）</th><th>T0 基準</th><th>應力後較低的組別</th><th>說明</th></tr>
+<tr><td>FMOS_hold_off_time（400~650 µs）</td><td>CU 1.21／IMS 1.17／量產 0.99</td><td>OV25 0.87、IMS LTS200 0.93、CU AC96 1.01、IMS HTS200 1.09</td><td>平均約 446 µs、σ 約 13 µs，距下限僅約 3.6σ；量產品最小值 407 µs</td></tr>
+<tr><td>Res_R_L(R1)（250~290 Ω）</td><td>CU 1.44／IMS &gt;2.1</td><td>PTC-socket 0.73、CU AC96 0.91、OV25 1.02</td><td>平均 273 Ω 偏近上限，PTC 僅 n=10</td></tr>
+<tr><td>Vt_on（0.9~2 V）</td><td>—</td><td>PTC-socket 0.85</td><td>僅 n=10，需加大樣本確認</td></tr>
+<tr><td>Vt_reg(t=RT)（30.58~31.18 V）</td><td>CU 1.69／IMS 1.63</td><td>OV50 1.13、CU TC168 1.46</td><td>基準本身接近 1.67，偏低</td></tr></table>
+<p class="sub">Cpk 1.0 約對應單邊 1,350 ppm、1.2 約 160 ppm（假設常態）。目前所有項目尚無超規，但量產與應力後餘裕偏小；小樣本組（n=10）的 Cpk 不確定性大。</p>
+</section>
+
+<section>
+<h2>其他觀察</h2>
+<div class="two"><div>
+<ul>
+<li><b>量產品 T0 與 CU T0 不可直接互比：</b>EXC 上升／下降延遲、500Hz LPF、ILeak_S、R_S 共 7 項差異約 3%（3σ 以上）。THB / OV 組的 EXC 延遲「增加 3%」其實回到 CU T0 水準，屬母體或量測差異，不是應力造成。</li>
+<li><b>不良品拉高平均：</b>THB ON 的 VD_GND_S 平均偏移 +58σ，完全來自 2 顆 1.5 V 的 NG，不代表整批漂移。</li></ul></div>
+<div><ul>
+<li><b>TO220 三批：</b>mA@BP17V Cpk 1.96~2.18、TVBL 約 3.67~3.69，穩定；但 D2264205 的 TVBL 有 975.6 的離群值（約 +6.9σ）。</li>
+<li><b>JRB 六測項：</b>407 顆無超規，Cpk 最低為 17V D Off 的 1.82；「_1」欄位與原欄位數值完全相同，僅 USL 不同（1.205 對 2、1.24 對 2），需確認規格是否誤植。</li>
+<li><b>資料面：</b>PTC 與 OV 組僅 10 顆，結論信心偏低。</li></ul></div></div>
+</section>
+
+<section>
+<h2>建議行動（依優先順序）</h2>
+<table><tr><th>#</th><th>建議</th><th>目的</th></tr>
+<tr><td><span class="tag r">1</span></td><td>對 THB ON #25~30、THB OFF #30、OV25 #10 做失效分析：S 腳漏電路徑、離子污染／水氣、清洗與封膠檢查，必要時 X-ray 與切片。</td><td>確認是製程缺陷或應力損傷</td></tr>
+<tr><td><span class="tag r">2</span></td><td>查證「最後幾顆失效」：槽內位置、取出到量測的時間、治具接觸、機台狀態；失效品以不同治具重測。</td><td>區分測試假象與真實失效</td></tr>
+<tr><td><span class="tag o">3</span></td><td>THB 與 OV 補樣（建議每組 ≥ 30 顆），並重做 OV25／OV50 對照，釐清為何 OV50 無失效。</td><td>縮小 8%~39% 的失效率區間</td></tr>
+<tr><td><span class="tag o">4</span></td><td>FMOS_hold_off_time：評估調整製程中心（約 +30 µs）或縮小變異，並檢討 400 µs 下限是否合理；R1 持續監控。</td><td>把 Cpk 提升到 ≥ 1.33</td></tr>
+<tr><td><span class="tag o">5</span></td><td>VD_L_T(D2) 加入追蹤項：安排 T0 重測對照排除量測條件，並繪製 168 → 500 h 趨勢外推。</td><td>確認為真實老化並預估長期值</td></tr>
+<tr><td><span class="tag g">6</span></td><td>資料治理：統一以同一批 T0 為基準、NG 檔保留空白標記、確認 JRB「_1」欄規格、離群值 975.6 追溯。</td><td>讓後續比較更可靠</td></tr></table>
+<p class="sub">結論：CU / IMS 基板變更在各項應力下功能與規格表現良好，主要風險集中在 THB / HTS OV 的 S 腳漏電，建議優先釐清後再判定放行。</p>
+</section>
+</div>
+<div class="foot" id="f">1 / 7 ｜ ↑↓ 或空白鍵換頁</div>
+<script>
+const d=document.getElementById("d"),s=[...d.querySelectorAll("section")],f=document.getElementById("f");
+const cur=()=>Math.round(d.scrollTop/d.clientHeight);
+d.addEventListener("scroll",()=>{f.textContent=(cur()+1)+" / "+s.length+" ｜ ↑↓ 或空白鍵換頁"});
+document.addEventListener("keydown",e=>{let i=cur();
+if(["ArrowDown","ArrowRight","PageDown"," "].includes(e.key)){e.preventDefault();i=Math.min(i+1,s.length-1)}
+else if(["ArrowUp","ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();i=Math.max(i-1,0)}else return;
+s[i].scrollIntoView({behavior:"smooth"})});
+</script></body></html>
